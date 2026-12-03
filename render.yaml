@@ -20,11 +20,11 @@ services:
       - key: SEED_DEMO
         value: "True"
       - key: GOOGLE_MODO
-        value: "simulado"
+        value: "real"
       - key: GOOGLE_DEMO_HABILITADO
-        value: "True"
+        value: "False"
       - key: GOOGLE_CLIENT_ID
-        sync: false
+        sync: sync
       - key: DATABASE_URL
         fromDatabase:
           name: drfborispg
