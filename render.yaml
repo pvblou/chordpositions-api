@@ -27,11 +27,5 @@ services:
         sync: false
       - key: DATABASE_URL
         fromDatabase:
-          name: chordpositions-db
+          name: drfborispg
           property: connectionString
-
-databases:
-  - name: chordpositions-db
-    plan: free
-    databaseName: chordpositions
-    user: chordpositions
