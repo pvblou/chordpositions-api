@@ -121,9 +121,9 @@ Content-Type: application/json
 
 El backend valida el token contra `https://oauth2.googleapis.com/tokeninfo`, comprueba `aud`, `iss`, `email_verified` y expiración, y luego crea o vincula la cuenta local.
 
-Para habilitarlo se configura `GOOGLE_CLIENT_ID` con un Client ID de tipo **Web application** de Google Cloud. La primera vez, la cuenta se crea con rol **estudiante**; el rol se puede cambiar desde `/admin/`.
+El dashboard usa exclusivamente este flujo para iniciar sesión; no presenta registro ni acceso local por correo y contraseña. Para habilitarlo se configura `GOOGLE_CLIENT_ID` con un Client ID de tipo **Web application** de Google Cloud. La primera vez, la cuenta se crea con rol **estudiante**; el rol se puede cambiar desde `/admin/`.
 
-El estado de la configuración se consulta en `GET /api/auth/google/config/`. Si no hay Client ID, el dashboard indica que Google no está configurado.
+El estado de la configuración se consulta en `GET /api/auth/google/config/`. Sin Client ID válido y orígenes autorizados, Google no puede iniciar sesión. No se cargan datos de demostración automáticamente.
 
 Más detalles en [`docs/PRUEBA_GOOGLE.md`](docs/PRUEBA_GOOGLE.md).
 
@@ -189,7 +189,7 @@ La referencia completa con parámetros y ejemplos está en [`docs/API.md`](docs/
 
 La raíz `/` sirve un dashboard estático que consume la misma API:
 
-- Login con correo/contraseña, registro y botón de Google.
+- Inicio de sesión exclusivamente con el botón oficial de Google.
 - Explorador de posturas con diagramas SVG y filtros.
 - Favoritos con corazón persistente.
 - Colecciones con detalle y edición de posturas.
@@ -214,7 +214,6 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 
 python manage.py migrate
-python manage.py seed_demo --email tu@correo.cl
 python manage.py runserver
 ```
 
@@ -222,18 +221,15 @@ Abrir <http://127.0.0.1:8000/>.
 
 ### Cuenta de acceso
 
-No hay cuentas predefinidas. Puedes entrar de dos formas:
-
-1. **Con Google**: configura `GOOGLE_CLIENT_ID` en `.env` y usa el botón **Continuar con Google**. La cuenta se crea automáticamente con rol estudiante.
-2. **Con correo y contraseña**: usa el formulario de registro del dashboard o crea un superusuario:
+Configura `GOOGLE_CLIENT_ID` en `.env` y entra con el botón oficial de Google. La cuenta se crea automáticamente con rol estudiante. Para administrar el catálogo o cambiar roles, crea un superusuario:
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-El catálogo de ejemplo se carga con `seed_demo --email tu@correo.cl`. Si el correo no existe, el comando crea una cuenta de administrador sin contraseña local para que puedas entrar con Google usando ese mismo correo. También puedes usar `SEED_OWNER_EMAIL` en lugar de `--email`.
+El catálogo no se rellena con información de demostración automáticamente. Si necesitas cargar datos de ejemplo para desarrollo, puedes ejecutar manualmente `seed_demo --email tu@correo.cl`.
 
-Para probar el flujo de compartir de Guardian puedes registrar una segunda cuenta desde el dashboard o con Google. El admin de Django está en `/admin/`.
+Para probar el flujo de compartir de Guardian, inicia sesión con una segunda cuenta Google. El admin de Django está en `/admin/`.
 
 ---
 
@@ -243,7 +239,7 @@ Para probar el flujo de compartir de Guardian puedes registrar una segunda cuent
 python manage.py test
 ```
 
-La suite cubre 82 casos:
+La suite cubre 83 casos:
 
 - Modelo de usuario, roles, normalización de correo y superusuario.
 - Registro, login, refresh, verify, logout y cambio de contraseña.
@@ -271,9 +267,9 @@ Resumen:
 1. Subir el proyecto a GitHub.
 2. En Render, **New > Blueprint** y seleccionar el repositorio (o crear un Web Service manual).
 3. Render crea el Web Service y la base PostgreSQL.
-4. `build.sh` instala dependencias, ejecuta `collectstatic`, `migrate` y, si `SEED_OWNER_EMAIL` está definido, `seed_demo --email`.
+4. `build.sh` instala dependencias, ejecuta `collectstatic` y `migrate`; no carga datos de demostración por defecto.
 5. Configurar `DJANGO_CSRF_TRUSTED_ORIGINS` con la URL pública.
-6. Configurar `GOOGLE_CLIENT_ID` y `SEED_OWNER_EMAIL`.
+6. Configurar `GOOGLE_CLIENT_ID` con el Client ID web de Google Cloud.
 7. Verificar `/api/health/` y `/api/docs/`.
 
 El procedimiento detallado está en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).

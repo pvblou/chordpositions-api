@@ -185,18 +185,9 @@ textarea { resize: vertical; min-height: 5.5rem; }
 .btn-coral { background: var(--coral); color: #fff; }
 .btn-small { padding: .48rem .7rem; font-size: .74rem; border-radius: 9px; }
 .btn-danger { background: #fee2e2; color: #991b1b; }
-.divider { display: flex; align-items: center; gap: .8rem; margin: 1.25rem 0 .9rem; color: var(--muted); font-size: .72rem; }
-.divider::before, .divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
-.btn-google {
-  display: flex; align-items: center; justify-content: center; gap: .6rem;
-  background: #fff; border: 1px solid var(--line); color: var(--ink); font-weight: 700;
-}
-.btn-google:hover { background: #fbf7ef; }
-.google-g { font-weight: 900; color: #4285f4; font-size: 1.05rem; }
 .google-button-slot { display: flex; justify-content: center; min-height: 0; margin-top: .6rem; }
 .google-button-slot:empty { display: none; }
-.auth-switch { text-align: center; font-size: .78rem; color: var(--muted); margin: 1.1rem 0 .2rem; }
-.link-button { border: 0; background: none; color: var(--amber-deep); font-weight: 800; padding: 0; }
+.google-status { text-align: center; font-size: .75rem; margin: .8rem 0 0; }
 .fine-print { margin: 1.25rem 0 0; font-size: .67rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
 .fine-print a { color: var(--ink-soft); text-decoration: none; }
 .fine-print a:hover { color: var(--amber-deep); }

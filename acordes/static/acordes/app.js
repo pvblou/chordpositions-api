@@ -10,8 +10,6 @@
     refresh: localStorage.getItem('cp_refresh') || '',
     user: null,
     tab: 'explorar',
-    google: null,
-    googleReady: false,
     filtros: { search: '', instrumento: '', dificultad: '' },
     posturas: new Map(),
     instrumentos: [],
@@ -166,26 +164,18 @@
   /* ---------------------------------------------------------------------- */
 
   async function loadGoogleConfig() {
+    const label = $('#google-mode-label');
     try {
       const response = await fetch(`${API}/auth/google/config/`);
-      state.google = await response.json();
-      const label = $('#google-mode-label');
-      if (label) {
-        label.textContent = state.google.habilitado
-          ? 'Google OAuth'
-          : 'Google no configurado';
-      }
-      if (state.google.habilitado && state.google.client_id) {
-        await setupGoogle(state.google);
+      if (!response.ok) throw new Error(`Error ${response.status} al consultar Google OAuth.`);
+      const config = await response.json();
+      if (config.habilitado && config.client_id) {
+        await setupGoogle(config);
       } else {
-        const googleButton = $('#google-login');
-        if (googleButton) {
-          googleButton.title = 'Falta configurar GOOGLE_CLIENT_ID';
-        }
+        if (label) label.textContent = 'Google no está configurado. Define GOOGLE_CLIENT_ID en el servidor.';
       }
     } catch (error) {
-      const label = $('#google-mode-label');
-      if (label) label.textContent = 'Google no disponible';
+      if (label) label.textContent = `No se pudo iniciar Google: ${error.message}`;
     }
   }
 
@@ -237,81 +227,13 @@
           width: 330,
         });
       }
-      state.googleReady = true;
+      const label = $('#google-mode-label');
+      if (label) label.textContent = 'Autenticación segura con Google.';
     } catch (error) {
+      const label = $('#google-mode-label');
+      if (label) label.textContent = error.message;
       toast(error.message, 'error');
     }
-  }
-
-  async function loginWith(email, password) {
-    const data = await api('/auth/login/', {
-      method: 'POST',
-      body: { email, password },
-      auth: false,
-    });
-    setSession(data);
-    toast(`Bienvenido, ${data.usuario.nombre}.`, 'success');
-  }
-
-  function bindLogin() {
-    const loginForm = $('#login-form');
-    const registerForm = $('#register-form');
-    let registerMode = false;
-
-    loginForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const button = loginForm.querySelector('button[type="submit"]');
-      setBusy(button, true, 'Ingresando…');
-      try {
-        await loginWith($('#login-email').value.trim(), $('#login-password').value);
-      } catch (error) {
-        toast(error.message, 'error');
-        setBusy(button, false);
-      }
-    });
-
-    registerForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const button = registerForm.querySelector('button[type="submit"]');
-      setBusy(button, true, 'Creando cuenta…');
-      const payload = {
-        nombre: $('#register-name').value.trim(),
-        email: $('#register-email').value.trim(),
-        rol: $('#register-role').value,
-        password: $('#register-password').value,
-        password2: $('#register-password').value,
-      };
-      try {
-        await api('/auth/registro/', { method: 'POST', body: payload, auth: false });
-        toast('Cuenta creada. Iniciando sesión…', 'success');
-        await loginWith(payload.email, payload.password);
-      } catch (error) {
-        toast(error.message, 'error');
-        setBusy(button, false);
-      }
-    });
-
-    $('#auth-toggle').addEventListener('click', () => {
-      registerMode = !registerMode;
-      loginForm.classList.toggle('hidden', registerMode);
-      registerForm.classList.toggle('hidden', !registerMode);
-      $('#auth-title').textContent = registerMode ? 'Crea tu cuenta' : 'Bienvenido de vuelta';
-      $('#auth-subtitle').textContent = registerMode
-        ? 'Regístrate como estudiante o profesor para comenzar.'
-        : 'Ingresa para explorar el catálogo de posturas.';
-      $('#auth-switch-text').textContent = registerMode ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
-      $('#auth-toggle').textContent = registerMode ? 'Inicia sesión' : 'Regístrate';
-    });
-
-    $('#google-login').addEventListener('click', () => {
-      if (!state.google?.habilitado) {
-        toast('Google OAuth no está configurado en el servidor.', 'error');
-        return;
-      }
-      if (state.googleReady) {
-        window.google.accounts.id.prompt();
-      }
-    });
   }
 
   /* ---------------------------------------------------------------------- */
@@ -1213,7 +1135,6 @@
   }
 
   async function init() {
-    bindLogin();
     bindAppEvents();
     await loadGoogleConfig();
     if (state.access) {

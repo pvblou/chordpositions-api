@@ -39,56 +39,17 @@
           <span class="brand-mark">CP</span>
           <span class="brand-name">ChordPositions<span>API</span></span>
         </div>
-        <h2 id="auth-title">Bienvenido de vuelta</h2>
-        <p class="muted" id="auth-subtitle">Ingresa para explorar el catálogo de posturas.</p>
-
-        <form id="login-form" class="stack">
-          <label>Correo electrónico
-            <input id="login-email" type="email" autocomplete="email" placeholder="tu@correo.cl" required>
-          </label>
-          <label>Contraseña
-            <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-          </label>
-          <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
-        </form>
-
-        <form id="register-form" class="stack hidden">
-          <label>Nombre completo
-            <input id="register-name" type="text" autocomplete="name" placeholder="Tu nombre" required>
-          </label>
-          <label>Correo electrónico
-            <input id="register-email" type="email" autocomplete="email" placeholder="tu@correo.cl" required>
-          </label>
-          <label>Rol
-            <select id="register-role">
-              <option value="estudiante">Estudiante</option>
-              <option value="profesor">Profesor</option>
-            </select>
-          </label>
-          <label>Contraseña
-            <input id="register-password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
-          </label>
-          <button class="btn btn-primary btn-block" type="submit">Crear cuenta</button>
-        </form>
-
-        <div class="divider"><span>o continúa con</span></div>
-        <button id="google-login" class="btn btn-google btn-block" type="button">
-          <span class="google-g">G</span> Continuar con Google
-        </button>
+        <h2>Continúa con Google</h2>
+        <p class="muted">Inicia sesión con tu cuenta de Google para explorar el catálogo.</p>
         <div id="google-button" class="google-button-slot"></div>
-
-        <p class="auth-switch">
-          <span id="auth-switch-text">¿No tienes cuenta?</span>
-          <button id="auth-toggle" class="link-button" type="button">Regístrate</button>
-        </p>
 
         <p class="fine-print">
           <a href="/api/docs/" target="_blank" rel="noopener">Swagger</a>
           <span>·</span>
           <a href="/api/redoc/" target="_blank" rel="noopener">Redoc</a>
           <span>·</span>
-          <span id="google-mode-label">Google: cargando…</span>
         </p>
+        <p class="google-status muted" id="google-mode-label" role="status">Conectando con Google…</p>
       </div>
     </div>
   </div>

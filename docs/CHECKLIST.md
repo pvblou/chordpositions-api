@@ -63,7 +63,7 @@ Evaluación Sumativa N° 4 — 30 % de la nota — Programación Back End.
 ### 1.6 Despliegue
 
 - [x] `requirements.txt` con versiones fijas.
-- [x] `build.sh` con collectstatic, migrate y seed.
+- [x] `build.sh` con collectstatic y migrate; seed de demostración opcional.
 - [x] `Procfile` con Gunicorn.
 - [x] `render.yaml` con web service y PostgreSQL.
 - [x] WhiteNoise para estáticos.
@@ -91,7 +91,7 @@ Evaluación Sumativa N° 4 — 30 % de la nota — Programación Back End.
 - [x] Sin credenciales en el repositorio.
 - [x] `.gitignore` completo.
 - [x] Seed idempotente.
-- [x] 82 tests automatizados.
+- [x] 83 tests automatizados.
 
 ---
 
@@ -119,7 +119,7 @@ python manage.py runserver
 
 Resultado esperado de `check`: `System check identified no issues (0 silenced).`
 
-Resultado esperado de `test`: `Ran 82 tests ... OK`.
+Resultado esperado de `test`: `Ran 83 tests ... OK`.
 
 ---
 
@@ -152,10 +152,10 @@ Mostrar el árbol del proyecto y explicar:
 ### 3.4 Dashboard (3 min)
 
 1. Abrir `/`.
-2. Login como profesor.
+2. Iniciar sesión con Google como profesor (rol asignado en el admin).
 3. Explorar posturas y abrir el detalle de una con cejilla.
 4. Crear una postura nueva y ver el diagrama generado.
-5. Compartir una postura privada con otro usuario registrado (puedes crear una segunda cuenta con el formulario).
+5. Compartir una postura privada con otro usuario que también use Google.
 6. Cerrar sesión e ingresar con ese usuario.
 7. Ir a **Compartidos conmigo** y abrir la postura.
 8. Agregar a favoritos y a una colección.
@@ -171,14 +171,14 @@ Mostrar el árbol del proyecto y explicar:
 ### 3.6 Google OAuth (1 min)
 
 1. Cerrar sesión.
-2. Presionar **Continuar con Google**.
+2. Presionar el botón oficial **Continuar con Google**.
 3. Elegir tu cuenta de Google real.
 4. Mostrar en el admin que el usuario tiene `proveedor_auth=google`.
 5. Mencionar que el Client ID se configura con `GOOGLE_CLIENT_ID`.
 
 ### 3.7 Cierre (1 min)
 
-- Tests: `python manage.py test` → 82 OK.
+- Tests: `python manage.py test` → 83 OK.
 - Deploy: URL de Render y health check.
 - Aprendizajes: permisos por objeto, JWT, integración externa y despliegue.
 
@@ -198,7 +198,7 @@ Mostrar el árbol del proyecto y explicar:
 | ¿Cómo se despliega? | Render ejecuta `build.sh`, migra PostgreSQL, recolecta estáticos y arranca Gunicorn con WhiteNoise. |
 | ¿Qué pasa con los estáticos en producción? | WhiteNoise los sirve comprimidos desde `staticfiles/`, generado por `collectstatic`. |
 | ¿Cómo se evita el abuso de la API? | Throttling por anónimo, usuario, login y Google; límites configurables por entorno. |
-| ¿Qué pruebas existen? | 82 tests de modelos, autenticación, Google, permisos, CRUD, favoritos, colecciones, canciones y sistema. |
+| ¿Qué pruebas existen? | 83 tests de modelos, autenticación, Google, permisos, CRUD, favoritos, colecciones, canciones y sistema. |
 | ¿Cómo se protege la base de datos? | `DATABASE_URL` en variable de entorno, sin credenciales en el repositorio, SSL en PostgreSQL. |
 
 ---
@@ -209,7 +209,7 @@ Mostrar el árbol del proyecto y explicar:
 - Captura del dashboard en modo profesor y estudiante.
 - Captura de una postura compartida y luego revocada.
 - Captura de Guardian Object Permissions en el admin.
-- Captura de la consola con `Ran 82 tests ... OK`.
+- Captura de la consola con `Ran 83 tests ... OK`.
 - Captura de Render con estado **Live** y health check `ok`.
 - Video corto de 3–5 minutos como respaldo.
 
@@ -221,5 +221,5 @@ Mostrar el árbol del proyecto y explicar:
 - [ ] Desplegar en Render y copiar la URL.
 - [ ] Reemplazar `<tu-servicio>` en la documentación si corresponde.
 - [ ] Verificar el health check en la URL pública.
-- [ ] Confirmar el login con Google y el catálogo de ejemplo en producción.
+- [ ] Confirmar el login con Google y cargar el catálogo real en producción.
 - [ ] Adjuntar URL y repositorio en la entrega del curso.

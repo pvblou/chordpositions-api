@@ -61,7 +61,7 @@ bash build.sh
    - `pip install -r requirements.txt`
    - `python manage.py collectstatic --no-input`
    - `python manage.py migrate --no-input`
-   - `python manage.py seed_demo --email <SEED_OWNER_EMAIL>` (por `SEED_DEMO=True`)
+   - Solo ejecuta `seed_demo` si se activa explícitamente `SEED_DEMO=True`.
 7. Cuando el estado sea **Live**, abre la URL `https://<servicio>.onrender.com/`.
 
 ### Variables generadas
@@ -74,8 +74,8 @@ bash build.sh
 | `DJANGO_DEBUG` | `False` |
 | `DJANGO_SECRET_KEY` | Generada por Render |
 | `DJANGO_ALLOWED_HOSTS` | `.onrender.com` |
-| `SEED_DEMO` | `True` |
-| `SEED_OWNER_EMAIL` | Se define en Render (correo dueño del catálogo) |
+| `SEED_DEMO` | `False` |
+| `SEED_OWNER_EMAIL` | Solo se requiere al activar la carga de demostración |
 | `GOOGLE_CLIENT_ID` | Se define en Render |
 | `DATABASE_URL` | Conexión a PostgreSQL |
 
@@ -116,8 +116,7 @@ DJANGO_SECRET_KEY=<valor largo y aleatorio>
 DJANGO_ALLOWED_HOSTS=.onrender.com
 DJANGO_CSRF_TRUSTED_ORIGINS=https://<tu-servicio>.onrender.com
 DATABASE_URL=<Internal Database URL>
-SEED_DEMO=True
-SEED_OWNER_EMAIL=tu@correo.cl
+SEED_DEMO=False
 GOOGLE_CLIENT_ID=<client-id>.apps.googleusercontent.com
 ```
 
@@ -150,21 +149,13 @@ Esperado:
 - <https://<tu-servicio>.onrender.com/api/docs/>
 - <https://<tu-servicio>.onrender.com/api/redoc/>
 
-### Login JWT
+### Inicio con Google
 
-Con una cuenta registrada en el dashboard:
-
-```bash
-curl -X POST https://<tu-servicio>.onrender.com/api/auth/login/ \
-  -H "Content-Type: application/json" \
-  -d '{"email":"usuario@ejemplo.cl","password":"TuClave123!"}'
-```
-
-También puedes entrar con Google si configuraste `GOOGLE_CLIENT_ID`.
+El dashboard ofrece únicamente el inicio de sesión oficial de Google. Comprueba que `/api/auth/google/config/` responde con `habilitado: true`.
 
 ### Catálogo de ejemplo
 
-Si `SEED_DEMO=True` y `SEED_OWNER_EMAIL` está definido, el build deja cargados:
+La carga de demostración está desactivada por defecto. Si se activa explícitamente `SEED_DEMO=True` y se define `SEED_OWNER_EMAIL`, el build deja cargados:
 
 - 4 instrumentos
 - 26 acordes
@@ -173,7 +164,7 @@ Si `SEED_DEMO=True` y `SEED_OWNER_EMAIL` está definido, el build deja cargados:
 - 3 colecciones
 - Permisos Guardian de ejemplo
 
-Si decides no sembrar en producción, usa `SEED_DEMO=False` y crea el superusuario manualmente desde la Shell de Render:
+Para usar datos reales, créalos mediante la API o el admin. Para otorgar permisos administrativos, crea un superusuario desde la Shell de Render:
 
 ```bash
 python manage.py createsuperuser

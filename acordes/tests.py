@@ -65,6 +65,17 @@ class AcordesBaseTests(APITestCase):
         )
 
 
+class DashboardGoogleOnlyTests(APITestCase):
+    def test_dashboard_solo_muestra_inicio_de_sesion_con_google(self):
+        respuesta = self.client.get('/')
+
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertContains(respuesta, 'Continúa con Google')
+        self.assertContains(respuesta, 'google-button')
+        self.assertNotContains(respuesta, 'login-form')
+        self.assertNotContains(respuesta, 'register-form')
+
+
 class PosturaModelTests(AcordesBaseTests):
     def test_slug_de_acorde_con_sostenido(self):
         acorde = Acorde.objects.create(
