@@ -243,6 +243,7 @@ GOOGLE_ISSUERS = (
     'https://accounts.google.com',
 )
 GOOGLE_SCRIPT_URL = 'https://accounts.google.com/gsi/client'
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

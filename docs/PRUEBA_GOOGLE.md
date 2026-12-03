@@ -114,6 +114,7 @@ Nunca se guarda el ID token ni el Client Secret. Solo se persisten `google_sub`,
 | Problema | Solución |
 | --- | --- |
 | El botón de Google no aparece | Revisar `GOOGLE_CLIENT_ID`, el origen autorizado y la consola del navegador |
+| La ventana de Google queda en blanco | El servidor debe responder `Cross-Origin-Opener-Policy: same-origin-allow-popups` |
 | `origin_mismatch` | Agregar el origen exacto (con `https://` y sin ruta) en Google Cloud |
 | `audience mismatch` | El Client ID del backend no coincide con el del frontend |
 | `Token has expired` | El ID token dura ~1 hora; volver a iniciar sesión |

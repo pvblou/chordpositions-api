@@ -74,6 +74,10 @@ class DashboardGoogleOnlyTests(APITestCase):
         self.assertContains(respuesta, 'google-button')
         self.assertNotContains(respuesta, 'login-form')
         self.assertNotContains(respuesta, 'register-form')
+        self.assertEqual(
+            respuesta.headers.get('Cross-Origin-Opener-Policy'),
+            'same-origin-allow-popups',
+        )
 
 
 class PosturaModelTests(AcordesBaseTests):
