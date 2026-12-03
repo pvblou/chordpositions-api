@@ -1,0 +1,8 @@
+# Normaliza finales de línea para que Render reciba scripts Unix válidos.
+*.sh text eol=lf
+Procfile text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf

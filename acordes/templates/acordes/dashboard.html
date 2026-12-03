@@ -1,0 +1,172 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChordPositions · Posturas de acordes</title>
+  <meta name="description" content="Explora las distintas posturas de un acorde en guitarra, ukelele y bajo.">
+  <link rel="stylesheet" href="{% static 'acordes/styles.css' %}">
+</head>
+<body>
+  <div id="login-view" class="login-shell">
+    <div class="login-art">
+      <div class="art-orbit orbit-one"></div>
+      <div class="art-orbit orbit-two"></div>
+      <div class="art-content">
+        <span class="eyebrow">Evaluación N° 4 · API REST</span>
+        <h1>Un acorde.<br><em>Todas sus voces.</em></h1>
+        <p>Encuentra cada postura, compara digitaciones y comparte tus favoritas con tu clase.</p>
+        <div class="art-chips">
+          <span>DRF</span><span>Simple JWT</span><span>Guardian</span><span>Google OAuth</span>
+        </div>
+        <div class="art-diagram" aria-hidden="true">
+          <div class="art-string"></div><div class="art-string"></div>
+          <div class="art-string"></div><div class="art-string"></div>
+          <div class="art-string"></div><div class="art-string"></div>
+          <span class="art-dot dot-a"></span>
+          <span class="art-dot dot-b"></span>
+          <span class="art-dot dot-c"></span>
+          <span class="art-fret"></span><span class="art-fret"></span>
+          <span class="art-fret"></span><span class="art-fret"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <div class="brand-line">
+          <span class="brand-mark">CP</span>
+          <span class="brand-name">ChordPositions<span>API</span></span>
+        </div>
+        <h2 id="auth-title">Bienvenido de vuelta</h2>
+        <p class="muted" id="auth-subtitle">Ingresa para explorar el catálogo de posturas.</p>
+
+        <form id="login-form" class="stack">
+          <label>Correo electrónico
+            <input id="login-email" type="email" autocomplete="email" placeholder="estudiante@chordpos.cl" required>
+          </label>
+          <label>Contraseña
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+        </form>
+
+        <form id="register-form" class="stack hidden">
+          <label>Nombre completo
+            <input id="register-name" type="text" autocomplete="name" placeholder="Tu nombre" required>
+          </label>
+          <label>Correo electrónico
+            <input id="register-email" type="email" autocomplete="email" placeholder="tu@correo.cl" required>
+          </label>
+          <label>Rol
+            <select id="register-role">
+              <option value="estudiante">Estudiante</option>
+              <option value="profesor">Profesor</option>
+            </select>
+          </label>
+          <label>Contraseña
+            <input id="register-password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">Crear cuenta</button>
+        </form>
+
+        <div class="divider"><span>o continúa con</span></div>
+        <button id="google-login" class="btn btn-google btn-block" type="button">
+          <span class="google-g">G</span> Continuar con Google
+        </button>
+        <div id="google-button" class="google-button-slot"></div>
+
+        <p class="auth-switch">
+          <span id="auth-switch-text">¿No tienes cuenta?</span>
+          <button id="auth-toggle" class="link-button" type="button">Regístrate</button>
+        </p>
+
+        <div class="demo-box">
+          <span class="demo-label">Cuentas demo</span>
+          <div class="demo-grid">
+            <button class="demo-account" data-email="estudiante@chordpos.cl" data-password="Estudiante123!">
+              <strong>Estudiante</strong><small>explorar y favoritos</small>
+            </button>
+            <button class="demo-account" data-email="profesor@chordpos.cl" data-password="Profesor123!">
+              <strong>Profesor</strong><small>crear y compartir</small>
+            </button>
+            <button class="demo-account" data-email="admin@chordpos.cl" data-password="Admin12345!">
+              <strong>Admin</strong><small>control total</small>
+            </button>
+          </div>
+        </div>
+
+        <p class="fine-print">
+          <a href="/api/docs/" target="_blank" rel="noopener">Swagger</a>
+          <span>·</span>
+          <a href="/api/redoc/" target="_blank" rel="noopener">Redoc</a>
+          <span>·</span>
+          <span id="google-mode-label">Google: cargando…</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand-line compact" href="#" data-action="home">
+        <span class="brand-mark">CP</span>
+        <span class="brand-name">ChordPositions<span>API</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Secciones">
+        <button class="nav-item active" data-tab="explorar">Explorar</button>
+        <button class="nav-item" data-tab="favoritos">Favoritos</button>
+        <button class="nav-item" data-tab="colecciones">Colecciones</button>
+        <button class="nav-item" data-tab="canciones">Canciones</button>
+        <button class="nav-item" data-tab="compartidos">Compartidos</button>
+        <button class="nav-item teacher-only hidden" data-tab="crear">Crear postura</button>
+      </nav>
+      <div class="user-menu">
+        <span class="user-avatar" id="user-avatar">T</span>
+        <span class="user-meta"><strong id="user-name">—</strong><small id="user-role">—</small></span>
+        <button class="icon-button" id="profile-button" title="Mi perfil" aria-label="Mi perfil">⚙</button>
+        <button class="icon-button" id="logout-button" title="Cerrar sesión" aria-label="Cerrar sesión">↪</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Biblioteca de digitaciones</span>
+          <h1>Encuentra la postura que <em>suena mejor</em> para ti.</h1>
+          <p>Filtra por instrumento, dificultad o acorde. Cada diagrama se genera en tiempo real.</p>
+        </div>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><strong>—</strong><span>posturas</span></div>
+          <div class="stat-card"><strong>—</strong><span>acordes</span></div>
+          <div class="stat-card"><strong>—</strong><span>favoritos</span></div>
+          <div class="stat-card"><strong>—</strong><span>compartidas</span></div>
+        </div>
+      </section>
+
+      <section class="explore-bar" id="explore-bar">
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Buscar acorde, postura o instrumento…" autocomplete="off">
+        </div>
+        <select id="instrument-filter" aria-label="Instrumento"><option value="">Todos los instrumentos</option></select>
+        <select id="difficulty-filter" aria-label="Dificultad">
+          <option value="">Todas las dificultades</option>
+          <option value="principiante">Principiante</option>
+          <option value="intermedio">Intermedio</option>
+          <option value="avanzado">Avanzado</option>
+        </select>
+        <button class="btn btn-ghost" id="clear-filters" type="button">Limpiar</button>
+      </section>
+
+      <section id="content" class="content-area" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="{% static 'acordes/app.js' %}"></script>
+</body>
+</html>
