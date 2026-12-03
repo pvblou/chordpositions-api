@@ -78,7 +78,7 @@ Métricas del usuario autenticado para el dashboard:
 ### `POST /api/auth/login/`
 
 ```json
-{ "email": "estudiante@chordpos.cl", "password": "Estudiante123!" }
+{ "email": "usuario@ejemplo.cl", "password": "TuClave123!" }
 ```
 
 Respuesta `200`:
@@ -89,8 +89,8 @@ Respuesta `200`:
   "access": "...",
   "usuario": {
     "id": 3,
-    "nombre": "Estudiante Tomás Herrera",
-    "email": "estudiante@chordpos.cl",
+    "nombre": "Usuario de Ejemplo",
+    "email": "usuario@ejemplo.cl",
     "rol": "estudiante",
     "proveedor_auth": "local",
     "puede_crear_posturas": false,
@@ -138,7 +138,7 @@ Permite actualizar `nombre` y `biografia`. El correo y el rol son de solo lectur
 
 ```json
 {
-  "password_actual": "Estudiante123!",
+  "password_actual": "TuClaveActual123!",
   "password_nuevo": "NuevaClave123!",
   "password_nuevo2": "NuevaClave123!"
 }
@@ -154,16 +154,16 @@ Valida la contraseña actual, aplica los validadores de Django e invalida todos 
 
 ```json
 {
-  "modo": "simulado",
-  "client_id": "",
-  "demo_habilitado": true,
+  "habilitado": true,
+  "client_id": "123456789-abc.apps.googleusercontent.com",
   "script_url": "https://accounts.google.com/gsi/client",
   "autenticacion": "ID token de Google Identity Services"
 }
 ```
 
-- `modo=simulado`: el frontend muestra el flujo demo.
-- `modo=real`: devuelve el Client ID para inicializar Google Identity Services.
+- `habilitado`: indica si el backend tiene configurado `GOOGLE_CLIENT_ID`.
+- `client_id`: Client ID que el frontend usa para inicializar Google Identity Services.
+- Si `habilitado` es `false`, el dashboard muestra que Google no está configurado.
 
 ### `POST /api/auth/google/`
 
@@ -182,16 +182,6 @@ El backend:
 7. Devuelve JWT propios.
 
 Errores `400` con `mensaje` explicativo. Límite: 20 solicitudes por minuto.
-
-### `POST /api/auth/google/demo/`
-
-Solo con `GOOGLE_MODO=simulado` y `GOOGLE_DEMO_HABILITADO=True`.
-
-```json
-{ "tipo": "estudiante" }
-```
-
-Valores: `estudiante`, `profesor`. Respuesta igual al login JWT. Si el modo demo está deshabilitado → `403`.
 
 ---
 
@@ -351,7 +341,7 @@ Devuelve `image/svg+xml` con el diagrama. Útil para descargar o incrustar.
 Solo propietario o staff.
 
 ```json
-{ "email": "estudiante2@chordpos.cl", "puede_editar": false }
+{ "email": "otro.usuario@ejemplo.cl", "puede_editar": false }
 ```
 
 - Siempre asigna `view_postura`.
@@ -361,7 +351,7 @@ Solo propietario o staff.
 ### `POST /api/posturas/{id}/revocar/`
 
 ```json
-{ "email": "estudiante2@chordpos.cl" }
+{ "email": "otro.usuario@ejemplo.cl" }
 ```
 
 Elimina los permisos Guardian concedidos a ese usuario sobre la postura.

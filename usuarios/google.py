@@ -23,11 +23,6 @@ class GoogleTokenError(Exception):
 
 def verificar_credential(credential: str) -> dict:
     """Valida un ID token de Google y devuelve sus datos principales."""
-    if settings.GOOGLE_MODO != 'real':
-        raise GoogleTokenError(
-            'El modo de Google está en "simulado". Configura GOOGLE_MODO=real '
-            'para validar credenciales de Google.'
-        )
     if not settings.GOOGLE_CLIENT_ID:
         raise GoogleTokenError(
             'Falta GOOGLE_CLIENT_ID. Configúralo en las variables de entorno.'
@@ -109,52 +104,6 @@ def crear_o_actualizar_usuario_google(datos: dict) -> Usuario:
                 'google_sub', 'proveedor_auth', 'avatar_url', 'nombre',
             ]
         )
-
-    usuario.ultimo_acceso = timezone.now()
-    usuario.save(update_fields=['ultimo_acceso'])
-    return usuario
-
-
-def crear_usuario_demo(tipo: str) -> Usuario:
-    """Cuentas fijas para demostrar el flujo de Google sin Client ID.
-
-    Solo se habilitan cuando `GOOGLE_MODO=simulado` y
-    `GOOGLE_DEMO_HABILITADO=True`. Nunca crean administradores.
-    """
-    if tipo == Usuario.Rol.PROFESOR:
-        email = 'google.profesor@demo.chordpositions.cl'
-        nombre = 'Profesor Google Demo'
-        rol = Usuario.Rol.PROFESOR
-        sub = 'demo-google-profesor'
-    else:
-        email = 'google.estudiante@demo.chordpositions.cl'
-        nombre = 'Estudiante Google Demo'
-        rol = Usuario.Rol.ESTUDIANTE
-        sub = 'demo-google-estudiante'
-
-    usuario, creado = Usuario.objects.get_or_create(
-        email=email,
-        defaults={
-            'nombre': nombre,
-            'rol': rol,
-            'proveedor_auth': Usuario.Proveedor.GOOGLE,
-            'google_sub': sub,
-        },
-    )
-    if creado:
-        usuario.set_unusable_password()
-    cambios = []
-    if usuario.rol != rol:
-        usuario.rol = rol
-        cambios.append('rol')
-    if usuario.proveedor_auth != Usuario.Proveedor.GOOGLE:
-        usuario.proveedor_auth = Usuario.Proveedor.GOOGLE
-        cambios.append('proveedor_auth')
-    if usuario.google_sub != sub:
-        usuario.google_sub = sub
-        cambios.append('google_sub')
-    if cambios:
-        usuario.save(update_fields=cambios)
 
     usuario.ultimo_acceso = timezone.now()
     usuario.save(update_fields=['ultimo_acceso'])

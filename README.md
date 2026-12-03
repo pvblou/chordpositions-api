@@ -11,7 +11,7 @@ El proyecto implementa las tres tecnologías obligatorias de la evaluación:
 | Django REST Framework | ViewSets, serializers, paginación, filtros, throttling y documentación OpenAPI |
 | Simple JWT | Login, refresh, verify, logout con blacklist y cambio de contraseña |
 | Django Guardian | Permisos por objeto para posturas, colecciones y canciones |
-| Integración externa | Google OAuth con Google Identity Services (modo real y modo demo) |
+| Integración externa | Google OAuth con Google Identity Services |
 | Despliegue | Render + PostgreSQL + Gunicorn + WhiteNoise |
 
 ---
@@ -45,7 +45,7 @@ Los diagramas SVG se generan en `acordes/diagram.py`, sin dependencias externas.
 Evaluacion4_ChordPositions/
 ├── chordpositions/        # Configuración Django, settings, URLs, WSGI/ASGI
 ├── usuarios/              # Usuario custom, JWT, Google OAuth, perfil
-├── acordes/               # Dominio musical, ViewSets, SVG, seed demo, tests
+├── acordes/               # Dominio musical, ViewSets, SVG, catálogo de ejemplo, tests
 ├── api/                   # Paginación, throttling, permisos, errores, resumen
 ├── docs/                  # Documentación funcional y de despliegue
 ├── build.sh               # Build de Render
@@ -75,8 +75,8 @@ POST /api/auth/login/
 Content-Type: application/json
 
 {
-  "email": "estudiante@chordpos.cl",
-  "password": "Estudiante123!"
+  "email": "usuario@ejemplo.cl",
+  "password": "TuClave123!"
 }
 ```
 
@@ -88,8 +88,8 @@ Respuesta:
   "access": "eyJ0eXAiOiJKV1Qi...",
   "usuario": {
     "id": 3,
-    "email": "estudiante@chordpos.cl",
-    "nombre": "Estudiante Tomás Herrera",
+    "email": "usuario@ejemplo.cl",
+    "nombre": "Usuario de Ejemplo",
     "rol": "estudiante",
     "proveedor_auth": "local",
     "puede_crear_posturas": false
@@ -121,16 +121,9 @@ Content-Type: application/json
 
 El backend valida el token contra `https://oauth2.googleapis.com/tokeninfo`, comprueba `aud`, `iss`, `email_verified` y expiración, y luego crea o vincula la cuenta local.
 
-Para la evaluación funciona sin credenciales en **modo simulado**:
+Para habilitarlo se configura `GOOGLE_CLIENT_ID` con un Client ID de tipo **Web application** de Google Cloud. La primera vez, la cuenta se crea con rol **estudiante**; el rol se puede cambiar desde `/admin/`.
 
-```http
-POST /api/auth/google/demo/
-Content-Type: application/json
-
-{ "tipo": "estudiante" }   // o "profesor"
-```
-
-El modo demo emite JWT reales del backend y crea cuentas Google demo. Se deshabilita automáticamente con `GOOGLE_MODO=real`.
+El estado de la configuración se consulta en `GET /api/auth/google/config/`. Si no hay Client ID, el dashboard indica que Google no está configurado.
 
 Más detalles en [`docs/PRUEBA_GOOGLE.md`](docs/PRUEBA_GOOGLE.md).
 
@@ -157,8 +150,7 @@ La documentación interactiva está en:
 | GET/PATCH | `/api/auth/me/` | Perfil |
 | POST | `/api/auth/cambiar-password/` | Cambiar contraseña |
 | GET | `/api/auth/google/config/` | Configuración pública de Google |
-| POST | `/api/auth/google/` | Login con ID token real |
-| POST | `/api/auth/google/demo/` | Login Google simulado |
+| POST | `/api/auth/google/` | Login con ID token de Google |
 | GET | `/api/instrumentos/` | Instrumentos |
 | GET | `/api/acordes/` | Acordes (búsqueda y filtros) |
 | GET | `/api/acordes/{id}/posturas/` | Posturas visibles de un acorde |
@@ -197,7 +189,7 @@ La referencia completa con parámetros y ejemplos está en [`docs/API.md`](docs/
 
 La raíz `/` sirve un dashboard estático que consume la misma API:
 
-- Login con correo/contraseña, registro y botones demo.
+- Login con correo/contraseña, registro y botón de Google.
 - Explorador de posturas con diagramas SVG y filtros.
 - Favoritos con corazón persistente.
 - Colecciones con detalle y edición de posturas.
@@ -222,33 +214,26 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 
 python manage.py migrate
-python manage.py seed_demo
+python manage.py seed_demo --email tu@correo.cl
 python manage.py runserver
 ```
 
 Abrir <http://127.0.0.1:8000/>.
 
-### Cuentas demo
+### Cuenta de acceso
 
-| Rol | Correo | Contraseña |
-| --- | --- | --- |
-| Admin | `admin@chordpos.cl` | `Admin12345!` |
-| Profesor | `profesor@chordpos.cl` | `Profesor123!` |
-| Estudiante | `estudiante@chordpos.cl` | `Estudiante123!` |
-| Estudiante 2 | `estudiante2@chordpos.cl` | `Estudiante123!` |
+No hay cuentas predefinidas. Puedes entrar de dos formas:
 
-Cuentas Google demo (sin contraseña local):
-
-- `google.estudiante@demo.chordpositions.cl`
-- `google.profesor@demo.chordpositions.cl`
-
-Superusuario opcional:
+1. **Con Google**: configura `GOOGLE_CLIENT_ID` en `.env` y usa el botón **Continuar con Google**. La cuenta se crea automáticamente con rol estudiante.
+2. **Con correo y contraseña**: usa el formulario de registro del dashboard o crea un superusuario:
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-El admin de Django está en `/admin/`.
+El catálogo de ejemplo se carga con `seed_demo --email tu@correo.cl`. Si el correo no existe, el comando crea una cuenta de administrador sin contraseña local para que puedas entrar con Google usando ese mismo correo. También puedes usar `SEED_OWNER_EMAIL` en lugar de `--email`.
+
+Para probar el flujo de compartir de Guardian puedes registrar una segunda cuenta desde el dashboard o con Google. El admin de Django está en `/admin/`.
 
 ---
 
@@ -258,11 +243,11 @@ El admin de Django está en `/admin/`.
 python manage.py test
 ```
 
-La suite cubre 84 casos:
+La suite cubre 82 casos:
 
 - Modelo de usuario, roles, normalización de correo y superusuario.
 - Registro, login, refresh, verify, logout y cambio de contraseña.
-- Google OAuth demo y real (token inválido, audiencia, expiración, email no verificado, vinculación de cuentas) con `requests` mockeado.
+- Google OAuth (token inválido, audiencia, expiración, email no verificado, vinculación de cuentas) con `requests` mockeado.
 - Validaciones de posturas (cuerdas, trastes, cejilla, posición) y canciones.
 - Visibilidad pública/privada, permisos Guardian, compartir y revocar.
 - Favoritos, colecciones, canciones y resumen.
@@ -286,9 +271,10 @@ Resumen:
 1. Subir el proyecto a GitHub.
 2. En Render, **New > Blueprint** y seleccionar el repositorio (o crear un Web Service manual).
 3. Render crea el Web Service y la base PostgreSQL.
-4. `build.sh` instala dependencias, ejecuta `collectstatic`, `migrate` y `seed_demo`.
+4. `build.sh` instala dependencias, ejecuta `collectstatic`, `migrate` y, si `SEED_OWNER_EMAIL` está definido, `seed_demo --email`.
 5. Configurar `DJANGO_CSRF_TRUSTED_ORIGINS` con la URL pública.
-6. Verificar `/api/health/` y `/api/docs/`.
+6. Configurar `GOOGLE_CLIENT_ID` y `SEED_OWNER_EMAIL`.
+7. Verificar `/api/health/` y `/api/docs/`.
 
 El procedimiento detallado está en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 

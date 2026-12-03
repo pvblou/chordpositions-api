@@ -171,15 +171,15 @@
       state.google = await response.json();
       const label = $('#google-mode-label');
       if (label) {
-        label.textContent = state.google.modo === 'real'
-          ? 'Google OAuth real'
-          : 'Google OAuth demo';
+        label.textContent = state.google.habilitado
+          ? 'Google OAuth'
+          : 'Google no configurado';
       }
-      if (state.google.modo === 'real' && state.google.client_id) {
-        await setupGoogleReal(state.google);
+      if (state.google.habilitado && state.google.client_id) {
+        await setupGoogle(state.google);
       } else {
         const googleButton = $('#google-login');
-        if (googleButton && state.google.modo === 'real') {
+        if (googleButton) {
           googleButton.title = 'Falta configurar GOOGLE_CLIENT_ID';
         }
       }
@@ -205,7 +205,7 @@
     });
   }
 
-  async function setupGoogleReal(config) {
+  async function setupGoogle(config) {
     try {
       await loadScript(config.script_url);
       if (!window.google?.accounts?.id) throw new Error('Google Identity Services no está disponible.');
@@ -241,38 +241,6 @@
     } catch (error) {
       toast(error.message, 'error');
     }
-  }
-
-  function openGoogleDemo() {
-    renderModal(`
-      <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
-      <span class="eyebrow">Google OAuth · modo demo</span>
-      <h2>Elige una cuenta de Google</h2>
-      <p class="muted">El modo demo simula la identidad de Google y emite un JWT real del backend. En producción, cambia <code>GOOGLE_MODO=real</code> y configura el Client ID.</p>
-      <div class="stack" style="margin-top:1.2rem">
-        <button class="btn btn-primary" data-google-demo="estudiante">Continuar como estudiante demo</button>
-        <button class="btn btn-ghost" data-google-demo="profesor">Continuar como profesor demo</button>
-      </div>
-      <p class="form-help" style="margin-top:1rem">También puedes usar las cuentas demo con correo y contraseña.</p>
-    `);
-    $$('[data-google-demo]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        setBusy(button, true, 'Conectando con Google…');
-        try {
-          const data = await api('/auth/google/demo/', {
-            method: 'POST',
-            body: { tipo: button.dataset.googleDemo },
-            auth: false,
-          });
-          closeModal();
-          setSession(data);
-          toast(`Sesión iniciada con Google (${data.usuario.rol}).`, 'success');
-        } catch (error) {
-          toast(error.message, 'error');
-          setBusy(button, false);
-        }
-      });
-    });
   }
 
   async function loginWith(email, password) {
@@ -335,31 +303,13 @@
       $('#auth-toggle').textContent = registerMode ? 'Inicia sesión' : 'Regístrate';
     });
 
-    $$('.demo-account').forEach((button) => {
-      button.addEventListener('click', async () => {
-        setBusy(button, true, 'Entrando…');
-        try {
-          await loginWith(button.dataset.email, button.dataset.password);
-        } catch (error) {
-          toast(error.message, 'error');
-          setBusy(button, false);
-        }
-      });
-    });
-
     $('#google-login').addEventListener('click', () => {
-      if (state.google?.modo === 'real') {
-        if (!state.google.client_id) {
-          toast('Falta configurar GOOGLE_CLIENT_ID en el servidor.', 'error');
-        } else if (state.googleReady) {
-          window.google.accounts.id.prompt();
-        }
+      if (!state.google?.habilitado) {
+        toast('Google OAuth no está configurado en el servidor.', 'error');
         return;
       }
-      if (state.google?.demo_habilitado) {
-        openGoogleDemo();
-      } else {
-        toast('El modo demo de Google está deshabilitado.', 'error');
+      if (state.googleReady) {
+        window.google.accounts.id.prompt();
       }
     });
   }
@@ -610,7 +560,7 @@
       <form class="modal-form" id="share-form">
         <div class="form-error" id="share-error"></div>
         <label>Correo del usuario
-          <input type="email" id="share-email" placeholder="estudiante2@chordpos.cl" required>
+          <input type="email" id="share-email" placeholder="correo@ejemplo.cl" required>
         </label>
         <label class="inline-check"><input type="checkbox" id="share-edit"> Permitir edición</label>
         <button class="btn btn-primary" type="submit">Compartir postura</button>
@@ -826,7 +776,7 @@
       <form class="modal-form" id="share-collection-form">
         <div class="form-error" id="share-collection-error"></div>
         <label>Correo del usuario
-          <input type="email" id="share-collection-email" placeholder="estudiante2@chordpos.cl" required>
+          <input type="email" id="share-collection-email" placeholder="correo@ejemplo.cl" required>
         </label>
         <label class="inline-check"><input type="checkbox" id="share-collection-edit"> Permitir edición</label>
         <button class="btn btn-primary" type="submit">Compartir colección</button>

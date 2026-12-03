@@ -19,10 +19,8 @@ services:
         sync: false
       - key: SEED_DEMO
         value: "True"
-      - key: GOOGLE_MODO
-        value: "real"
-      - key: GOOGLE_DEMO_HABILITADO
-        value: "False"
+      - key: SEED_OWNER_EMAIL
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: sync
       - key: DATABASE_URL

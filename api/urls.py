@@ -18,7 +18,6 @@ from acordes.views import (
 from usuarios.views import (
     CambiarPasswordView,
     GoogleConfigView,
-    GoogleDemoView,
     GoogleLoginView,
     LoginView,
     LogoutView,
@@ -51,7 +50,6 @@ urlpatterns = [
     # Google OAuth
     path('auth/google/config/', GoogleConfigView.as_view(), name='google-config'),
     path('auth/google/', GoogleLoginView.as_view(), name='google-login'),
-    path('auth/google/demo/', GoogleDemoView.as_view(), name='google-demo'),
     # Reportes y salud
     path('resumen/', ResumenView.as_view(), name='resumen'),
     path('health/', HealthView.as_view(), name='health'),

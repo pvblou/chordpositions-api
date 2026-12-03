@@ -10,8 +10,8 @@ de un acorde en instrumentos de cuerdas. Incluye:
 * Integración externa con Google OAuth (Google Identity Services).
 * Despliegue en Render con PostgreSQL, Gunicorn y WhiteNoise.
 
-En local se usa SQLite y el modo demo de Google. En producción se configuran
-las variables de entorno y el Client ID de Google Cloud.
+En local se usa SQLite y, para Google OAuth, se configura el Client ID de
+Google Cloud en las variables de entorno.
 """
 import os
 from datetime import timedelta
@@ -232,11 +232,8 @@ GUARDIAN_RENDER_403 = False
 # ---------------------------------------------------------------------------
 # Integración externa: Google OAuth (Google Identity Services)
 # ---------------------------------------------------------------------------
-# GOOGLE_MODO=simulado -> botones demo, sin salir a Google.
-# GOOGLE_MODO=real     -> valida el ID token contra Google y exige Client ID.
-GOOGLE_MODO = os.environ.get('GOOGLE_MODO', 'simulado').lower()
+# El backend valida el ID token contra Google y exige un Client ID.
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
-GOOGLE_DEMO_HABILITADO = env_bool('GOOGLE_DEMO_HABILITADO', True)
 GOOGLE_TOKENINFO_URL = os.environ.get(
     'GOOGLE_TOKENINFO_URL',
     'https://oauth2.googleapis.com/tokeninfo',

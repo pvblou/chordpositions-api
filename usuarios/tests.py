@@ -230,55 +230,35 @@ class GoogleOAuthTests(APITestCase):
         datos.update(overrides)
         return datos
 
-    @override_settings(GOOGLE_MODO='simulado', GOOGLE_DEMO_HABILITADO=True)
-    def test_config_demo(self):
+    @override_settings(GOOGLE_CLIENT_ID='')
+    def test_config_sin_client_id(self):
         respuesta = self.client.get('/api/auth/google/config/')
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertEqual(respuesta.data['modo'], 'simulado')
-        self.assertTrue(respuesta.data['demo_habilitado'])
+        self.assertFalse(respuesta.data['habilitado'])
         self.assertEqual(respuesta.data['client_id'], '')
+        self.assertIn('script_url', respuesta.data)
 
-    @override_settings(GOOGLE_MODO='simulado', GOOGLE_DEMO_HABILITADO=True)
-    def test_demo_estudiante(self):
-        respuesta = self.client.post(
-            '/api/auth/google/demo/', {'tipo': 'estudiante'}, format='json'
-        )
+    @override_settings(
+        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com'
+    )
+    def test_config_con_client_id(self):
+        respuesta = self.client.get('/api/auth/google/config/')
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertIn('access', respuesta.data)
-        self.assertEqual(respuesta.data['usuario']['rol'], 'estudiante')
-        self.assertEqual(respuesta.data['usuario']['proveedor_auth'], 'google')
+        self.assertTrue(respuesta.data['habilitado'])
         self.assertEqual(
-            Usuario.objects.get(email='google.estudiante@demo.chordpositions.cl').rol,
-            Usuario.Rol.ESTUDIANTE,
+            respuesta.data['client_id'],
+            'cliente-test.apps.googleusercontent.com',
         )
 
-    @override_settings(GOOGLE_MODO='simulado', GOOGLE_DEMO_HABILITADO=True)
-    def test_demo_profesor(self):
-        respuesta = self.client.post(
-            '/api/auth/google/demo/', {'tipo': 'profesor'}, format='json'
-        )
-        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertEqual(respuesta.data['usuario']['rol'], 'profesor')
-
-    @override_settings(GOOGLE_MODO='simulado', GOOGLE_DEMO_HABILITADO=False)
-    def test_demo_deshabilitado(self):
-        respuesta = self.client.post(
-            '/api/auth/google/demo/', {'tipo': 'estudiante'}, format='json'
-        )
-        self.assertEqual(respuesta.status_code, status.HTTP_403_FORBIDDEN)
-
-    @override_settings(GOOGLE_MODO='real', GOOGLE_CLIENT_ID='')
-    def test_real_sin_client_id(self):
+    @override_settings(GOOGLE_CLIENT_ID='')
+    def test_sin_client_id(self):
         respuesta = self.client.post(
             '/api/auth/google/', {'credential': 'token'}, format='json'
         )
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('GOOGLE_CLIENT_ID', respuesta.data['mensaje'])
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_token_invalido(self, mock_get):
         mock_get.return_value.status_code = 400
@@ -289,10 +269,7 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('rechazó', respuesta.data['mensaje'])
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_audiencia_incorrecta(self, mock_get):
         mock_get.return_value.status_code = 200
@@ -303,10 +280,7 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('esta aplicación', respuesta.data['mensaje'])
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_email_no_verificado(self, mock_get):
         mock_get.return_value.status_code = 200
@@ -317,10 +291,7 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('no está verificado', respuesta.data['mensaje'])
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_token_vencido(self, mock_get):
         mock_get.return_value.status_code = 200
@@ -333,10 +304,7 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('vencido', respuesta.data['mensaje'])
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_login_crea_usuario_y_emite_jwt(self, mock_get):
         mock_get.return_value.status_code = 200
@@ -352,10 +320,7 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(usuario.rol, Usuario.Rol.ESTUDIANTE)
         self.assertFalse(usuario.has_usable_password())
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
     @patch('usuarios.google.requests.get')
     def test_real_login_vincula_cuenta_existente(self, mock_get):
         existente = Usuario.objects.create_user(
@@ -372,17 +337,12 @@ class GoogleOAuthTests(APITestCase):
         self.assertEqual(existente.google_sub, 'sub-123456')
         self.assertEqual(respuesta.data['usuario']['id'], existente.id)
 
-    @override_settings(
-        GOOGLE_MODO='real',
-        GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com',
-    )
-    @patch('usuarios.google.requests.get')
-    def test_real_config_expone_client_id(self, mock_get):
+    @override_settings(GOOGLE_CLIENT_ID='cliente-test.apps.googleusercontent.com')
+    def test_config_expone_client_id(self):
         respuesta = self.client.get('/api/auth/google/config/')
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
-        self.assertEqual(respuesta.data['modo'], 'real')
+        self.assertTrue(respuesta.data['habilitado'])
         self.assertEqual(
             respuesta.data['client_id'],
             'cliente-test.apps.googleusercontent.com',
         )
-        self.assertFalse(respuesta.data['demo_habilitado'])

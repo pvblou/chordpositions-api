@@ -61,7 +61,7 @@ bash build.sh
    - `pip install -r requirements.txt`
    - `python manage.py collectstatic --no-input`
    - `python manage.py migrate --no-input`
-   - `python manage.py seed_demo` (por `SEED_DEMO=True`)
+   - `python manage.py seed_demo --email <SEED_OWNER_EMAIL>` (por `SEED_DEMO=True`)
 7. Cuando el estado sea **Live**, abre la URL `https://<servicio>.onrender.com/`.
 
 ### Variables generadas
@@ -75,8 +75,8 @@ bash build.sh
 | `DJANGO_SECRET_KEY` | Generada por Render |
 | `DJANGO_ALLOWED_HOSTS` | `.onrender.com` |
 | `SEED_DEMO` | `True` |
-| `GOOGLE_MODO` | `simulado` |
-| `GOOGLE_DEMO_HABILITADO` | `True` |
+| `SEED_OWNER_EMAIL` | Se define en Render (correo dueño del catálogo) |
+| `GOOGLE_CLIENT_ID` | Se define en Render |
 | `DATABASE_URL` | Conexión a PostgreSQL |
 
 ---
@@ -117,9 +117,8 @@ DJANGO_ALLOWED_HOSTS=.onrender.com
 DJANGO_CSRF_TRUSTED_ORIGINS=https://<tu-servicio>.onrender.com
 DATABASE_URL=<Internal Database URL>
 SEED_DEMO=True
-GOOGLE_MODO=simulado
-GOOGLE_DEMO_HABILITADO=True
-GOOGLE_CLIENT_ID=
+SEED_OWNER_EMAIL=tu@correo.cl
+GOOGLE_CLIENT_ID=<client-id>.apps.googleusercontent.com
 ```
 
 Genera una clave segura:
@@ -151,24 +150,28 @@ Esperado:
 - <https://<tu-servicio>.onrender.com/api/docs/>
 - <https://<tu-servicio>.onrender.com/api/redoc/>
 
-### Login demo
+### Login JWT
+
+Con una cuenta registrada en el dashboard:
 
 ```bash
 curl -X POST https://<tu-servicio>.onrender.com/api/auth/login/ \
   -H "Content-Type: application/json" \
-  -d '{"email":"estudiante@chordpos.cl","password":"Estudiante123!"}'
+  -d '{"email":"usuario@ejemplo.cl","password":"TuClave123!"}'
 ```
 
-### Datos demo
+También puedes entrar con Google si configuraste `GOOGLE_CLIENT_ID`.
 
-Si `SEED_DEMO=True`, el build deja cargados:
+### Catálogo de ejemplo
+
+Si `SEED_DEMO=True` y `SEED_OWNER_EMAIL` está definido, el build deja cargados:
 
 - 4 instrumentos
 - 26 acordes
 - 30 posturas
 - 5 canciones
-- 4 colecciones
-- Favoritos y permisos Guardian de ejemplo
+- 3 colecciones
+- Permisos Guardian de ejemplo
 
 Si decides no sembrar en producción, usa `SEED_DEMO=False` y crea el superusuario manualmente desde la Shell de Render:
 
@@ -179,17 +182,6 @@ python manage.py createsuperuser
 ---
 
 ## 5. Google OAuth en producción
-
-### Opción A: modo simulado (recomendado para la evaluación)
-
-```text
-GOOGLE_MODO=simulado
-GOOGLE_DEMO_HABILITADO=True
-```
-
-El dashboard muestra “Continuar con Google” y abre las cuentas demo. No requiere Google Cloud.
-
-### Opción B: modo real
 
 1. Crear un proyecto en <https://console.cloud.google.com/>.
 2. Configurar la pantalla de consentimiento (tipo externo, usuarios de prueba).
@@ -204,14 +196,12 @@ https://<tu-servicio>.onrender.com
 5. En variables de Render:
 
 ```text
-GOOGLE_MODO=real
 GOOGLE_CLIENT_ID=<client-id>.apps.googleusercontent.com
-GOOGLE_DEMO_HABILITADO=False
 ```
 
 6. Redeploy.
 
-El backend valida el ID token contra Google, por lo que no se necesita Client Secret. Instrucciones detalladas en [`PRUEBA_GOOGLE.md`](PRUEBA_GOOGLE.md).
+El backend valida el ID token contra Google, por lo que no se necesita Client Secret. La primera cuenta que ingrese se crea con rol estudiante; puedes cambiar el rol desde `/admin/`. Instrucciones detalladas en [`PRUEBA_GOOGLE.md`](PRUEBA_GOOGLE.md).
 
 ---
 
@@ -267,9 +257,9 @@ El build de Render ejecutará las migraciones automáticamente.
 - [ ] URL de Render operativa.
 - [ ] `/api/health/` responde `ok`.
 - [ ] `/api/docs/` carga Swagger.
-- [ ] Login demo funciona.
-- [ ] Datos demo visibles en el dashboard.
-- [ ] Google demo funciona.
+- [ ] Login con correo/contraseña funciona.
+- [ ] Catálogo de ejemplo visible en el dashboard.
+- [ ] Login con Google funciona.
 - [ ] README y documentación actualizados.
 - [ ] Variables sensibles fuera del repositorio.
 - [ ] Capturas o video de respaldo (opcional).

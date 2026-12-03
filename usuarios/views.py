@@ -17,14 +17,12 @@ from api.throttling import GoogleRateThrottle, LoginRateThrottle
 from .google import (
     GoogleTokenError,
     crear_o_actualizar_usuario_google,
-    crear_usuario_demo,
     verificar_credential,
 )
 from .models import Usuario
 from .serializers import (
     CambiarPasswordSerializer,
     GoogleConfigSerializer,
-    GoogleDemoSerializer,
     GoogleLoginSerializer,
     LoginResponseSerializer,
     LoginSerializer,
@@ -185,8 +183,8 @@ class GoogleConfigView(APIView):
     @extend_schema(
         summary='Configuración de Google OAuth',
         description=(
-            'Indica si el frontend debe cargar Google Identity Services o si '
-            'debe mostrar los botones demo del modo simulado.'
+            'Indica si el backend tiene configurado un Client ID de Google y '
+            'entrega los datos necesarios para cargar Google Identity Services.'
         ),
         responses={200: GoogleConfigSerializer},
         tags=['Google OAuth'],
@@ -194,12 +192,8 @@ class GoogleConfigView(APIView):
     def get(self, request):
         return Response(
             {
-                'modo': settings.GOOGLE_MODO,
-                'client_id': settings.GOOGLE_CLIENT_ID if settings.GOOGLE_MODO == 'real' else '',
-                'demo_habilitado': bool(
-                    settings.GOOGLE_DEMO_HABILITADO
-                    and settings.GOOGLE_MODO == 'simulado'
-                ),
+                'habilitado': bool(settings.GOOGLE_CLIENT_ID),
+                'client_id': settings.GOOGLE_CLIENT_ID,
                 'script_url': settings.GOOGLE_SCRIPT_URL,
                 'autenticacion': 'ID token de Google Identity Services',
             }
@@ -237,38 +231,6 @@ class GoogleLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         usuario = crear_o_actualizar_usuario_google(datos)
-        return Response(tokens_para_usuario(usuario), status=status.HTTP_200_OK)
-
-
-class GoogleDemoView(APIView):
-    """POST /api/auth/google/demo/ -> cuentas demo para el modo simulado."""
-
-    permission_classes = [AllowAny]
-    throttle_classes = [GoogleRateThrottle]
-
-    @extend_schema(
-        summary='Iniciar sesión con Google (modo demo)',
-        description=(
-            'Disponible solo con `GOOGLE_MODO=simulado` y '
-            '`GOOGLE_DEMO_HABILITADO=True`. Crea o reutiliza una cuenta demo '
-            'de estudiante o profesor. No permite administradores.'
-        ),
-        request=GoogleDemoSerializer,
-        responses={200: LoginResponseSerializer},
-        tags=['Google OAuth'],
-    )
-    def post(self, request):
-        if not settings.GOOGLE_DEMO_HABILITADO or settings.GOOGLE_MODO != 'simulado':
-            return Response(
-                {
-                    'error': True,
-                    'mensaje': 'El modo demo de Google está deshabilitado.',
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        serializer = GoogleDemoSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        usuario = crear_usuario_demo(serializer.validated_data['tipo'])
         return Response(tokens_para_usuario(usuario), status=status.HTTP_200_OK)
 
 

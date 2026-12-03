@@ -197,16 +197,6 @@ textarea { resize: vertical; min-height: 5.5rem; }
 .google-button-slot:empty { display: none; }
 .auth-switch { text-align: center; font-size: .78rem; color: var(--muted); margin: 1.1rem 0 .2rem; }
 .link-button { border: 0; background: none; color: var(--amber-deep); font-weight: 800; padding: 0; }
-.demo-box { margin-top: 1.4rem; padding: .9rem; border: 1px dashed #dfcfb8; border-radius: 14px; background: #fbf5e9; }
-.demo-label { display: block; font-size: .65rem; text-transform: uppercase; letter-spacing: .13em; color: var(--muted); font-weight: 800; margin-bottom: .55rem; }
-.demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
-.demo-account {
-  text-align: left; border: 1px solid #e8dac7; background: #fffdf8;
-  border-radius: 10px; padding: .5rem; color: var(--ink);
-}
-.demo-account strong { display: block; font-size: .72rem; }
-.demo-account small { display: block; color: var(--muted); font-size: .58rem; margin-top: .15rem; }
-.demo-account:hover { border-color: var(--amber); background: #fff7ec; }
 .fine-print { margin: 1.25rem 0 0; font-size: .67rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
 .fine-print a { color: var(--ink-soft); text-decoration: none; }
 .fine-print a:hover { color: var(--amber-deep); }
@@ -407,7 +397,6 @@ textarea { resize: vertical; min-height: 5.5rem; }
 @media (max-width: 720px) {
   .login-art { min-height: 20rem; }
   .art-content h1 { font-size: 2.7rem; }
-  .demo-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
   .form-grid, .profile-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }

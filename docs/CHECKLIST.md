@@ -57,8 +57,8 @@ Evaluación Sumativa N° 4 — 30 % de la nota — Programación Back End.
 - [x] Validación de ID token contra Google.
 - [x] Verificación de audiencia, emisor, expiración y correo.
 - [x] Vinculación con cuentas locales existentes.
-- [x] Modo demo sin credenciales para la evaluación.
-- [x] Documentación de configuración real.
+- [x] Configuración mediante `GOOGLE_CLIENT_ID`.
+- [x] Documentación de configuración de Google Cloud.
 
 ### 1.6 Despliegue
 
@@ -79,7 +79,7 @@ Evaluación Sumativa N° 4 — 30 % de la nota — Programación Back End.
 - [x] Guía de despliegue (`docs/DESPLIEGUE.md`).
 - [x] Guía de Google OAuth (`docs/PRUEBA_GOOGLE.md`).
 - [x] Swagger y Redoc en línea.
-- [x] Cuentas demo documentadas.
+- [x] Configuración de Google documentada.
 - [x] Checklist y guion de defensa.
 
 ### 1.8 Calidad de código
@@ -91,7 +91,7 @@ Evaluación Sumativa N° 4 — 30 % de la nota — Programación Back End.
 - [x] Sin credenciales en el repositorio.
 - [x] `.gitignore` completo.
 - [x] Seed idempotente.
-- [x] 84 tests automatizados.
+- [x] 82 tests automatizados.
 
 ---
 
@@ -119,7 +119,7 @@ python manage.py runserver
 
 Resultado esperado de `check`: `System check identified no issues (0 silenced).`
 
-Resultado esperado de `test`: `Ran 84 tests ... OK`.
+Resultado esperado de `test`: `Ran 82 tests ... OK`.
 
 ---
 
@@ -145,7 +145,7 @@ Mostrar el árbol del proyecto y explicar:
 
 1. Abrir `/api/docs/`.
 2. Mostrar los tags: Autenticación, Google OAuth, Posturas, Colecciones, Canciones, Favoritos, Sistema.
-3. Ejecutar `POST /api/auth/login/` con la cuenta de profesor.
+3. Ejecutar `POST /api/auth/login/` con tu cuenta de profesor.
 4. Presionar **Authorize** y pegar el access token.
 5. Ejecutar `GET /api/posturas/` y mostrar la respuesta paginada.
 
@@ -155,8 +155,8 @@ Mostrar el árbol del proyecto y explicar:
 2. Login como profesor.
 3. Explorar posturas y abrir el detalle de una con cejilla.
 4. Crear una postura nueva y ver el diagrama generado.
-5. Compartir una postura privada con `estudiante2@chordpos.cl`.
-6. Cerrar sesión e ingresar como estudiante 2.
+5. Compartir una postura privada con otro usuario registrado (puedes crear una segunda cuenta con el formulario).
+6. Cerrar sesión e ingresar con ese usuario.
 7. Ir a **Compartidos conmigo** y abrir la postura.
 8. Agregar a favoritos y a una colección.
 9. Crear una canción con progresión `C, G, Am, F`.
@@ -172,13 +172,13 @@ Mostrar el árbol del proyecto y explicar:
 
 1. Cerrar sesión.
 2. Presionar **Continuar con Google**.
-3. Elegir cuenta demo de estudiante.
+3. Elegir tu cuenta de Google real.
 4. Mostrar en el admin que el usuario tiene `proveedor_auth=google`.
-5. Mencionar que en producción se cambia a `GOOGLE_MODO=real` con un Client ID.
+5. Mencionar que el Client ID se configura con `GOOGLE_CLIENT_ID`.
 
 ### 3.7 Cierre (1 min)
 
-- Tests: `python manage.py test` → 84 OK.
+- Tests: `python manage.py test` → 82 OK.
 - Deploy: URL de Render y health check.
 - Aprendizajes: permisos por objeto, JWT, integración externa y despliegue.
 
@@ -193,12 +193,12 @@ Mostrar el árbol del proyecto y explicar:
 | ¿Qué pasa si el access token expira? | El dashboard usa el refresh token para obtener uno nuevo y reintenta la solicitud. |
 | ¿Cómo se invalida una sesión? | Logout envía el refresh a la blacklist de Simple JWT; cambiar contraseña invalida todos los refresh del usuario. |
 | ¿Cómo se valida el token de Google? | Se envía a `tokeninfo`, se verifica `aud`, `iss`, `email_verified` y `exp`, y se vincula por `sub` o correo. |
-| ¿Por qué el modo demo? | Permite demostrar la integración sin depender de credenciales ni de la disponibilidad de Google durante la defensa. |
+| ¿Cómo se configura Google? | Se crea un Client ID web en Google Cloud, se define `GOOGLE_CLIENT_ID` y se autoriza el origen del frontend. |
 | ¿Dónde se generan los diagramas? | En `acordes/diagram.py`; se construye SVG con cuerdas, trastes, dedos, cejilla y nombre. |
 | ¿Cómo se despliega? | Render ejecuta `build.sh`, migra PostgreSQL, recolecta estáticos y arranca Gunicorn con WhiteNoise. |
 | ¿Qué pasa con los estáticos en producción? | WhiteNoise los sirve comprimidos desde `staticfiles/`, generado por `collectstatic`. |
 | ¿Cómo se evita el abuso de la API? | Throttling por anónimo, usuario, login y Google; límites configurables por entorno. |
-| ¿Qué pruebas existen? | 84 tests de modelos, autenticación, Google, permisos, CRUD, favoritos, colecciones, canciones y sistema. |
+| ¿Qué pruebas existen? | 82 tests de modelos, autenticación, Google, permisos, CRUD, favoritos, colecciones, canciones y sistema. |
 | ¿Cómo se protege la base de datos? | `DATABASE_URL` en variable de entorno, sin credenciales en el repositorio, SSL en PostgreSQL. |
 
 ---
@@ -209,7 +209,7 @@ Mostrar el árbol del proyecto y explicar:
 - Captura del dashboard en modo profesor y estudiante.
 - Captura de una postura compartida y luego revocada.
 - Captura de Guardian Object Permissions en el admin.
-- Captura de la consola con `Ran 84 tests ... OK`.
+- Captura de la consola con `Ran 82 tests ... OK`.
 - Captura de Render con estado **Live** y health check `ok`.
 - Video corto de 3–5 minutos como respaldo.
 
@@ -221,5 +221,5 @@ Mostrar el árbol del proyecto y explicar:
 - [ ] Desplegar en Render y copiar la URL.
 - [ ] Reemplazar `<tu-servicio>` en la documentación si corresponde.
 - [ ] Verificar el health check en la URL pública.
-- [ ] Confirmar que las cuentas demo funcionan en producción.
+- [ ] Confirmar el login con Google y el catálogo de ejemplo en producción.
 - [ ] Adjuntar URL y repositorio en la entrega del curso.

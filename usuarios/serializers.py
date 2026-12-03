@@ -155,9 +155,8 @@ class CambiarPasswordSerializer(serializers.Serializer):
 
 
 class GoogleConfigSerializer(serializers.Serializer):
-    modo = serializers.CharField()
+    habilitado = serializers.BooleanField()
     client_id = serializers.CharField(allow_blank=True)
-    demo_habilitado = serializers.BooleanField()
     script_url = serializers.URLField()
     autenticacion = serializers.CharField()
 
@@ -165,14 +164,4 @@ class GoogleConfigSerializer(serializers.Serializer):
 class GoogleLoginSerializer(serializers.Serializer):
     credential = serializers.CharField(
         help_text='ID token entregado por Google Identity Services.'
-    )
-
-
-class GoogleDemoSerializer(serializers.Serializer):
-    tipo = serializers.ChoiceField(
-        choices=[
-            (Usuario.Rol.ESTUDIANTE, 'Estudiante demo'),
-            (Usuario.Rol.PROFESOR, 'Profesor demo'),
-        ],
-        default=Usuario.Rol.ESTUDIANTE,
     )

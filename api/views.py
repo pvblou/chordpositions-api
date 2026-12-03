@@ -39,7 +39,6 @@ class ApiInfoView(APIView):
                 'autenticacion': {
                     'jwt': 'POST /api/auth/login/ y Authorization: Bearer <token>',
                     'google': 'POST /api/auth/google/ con el credential de Google',
-                    'demo_google': 'POST /api/auth/google/demo/ (modo simulado)',
                 },
                 'recursos': {
                     'autenticacion': '/api/auth/',
@@ -53,7 +52,7 @@ class ApiInfoView(APIView):
                     'salud': '/api/health/',
                     'documentacion': '/api/docs/',
                 },
-                'google_modo': settings.GOOGLE_MODO,
+                'google_configurado': bool(settings.GOOGLE_CLIENT_ID),
             }
         )
 

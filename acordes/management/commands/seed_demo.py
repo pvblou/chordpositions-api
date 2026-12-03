@@ -1,109 +1,100 @@
-"""Carga datos de demostración para ChordPositions API.
+"""Carga el catálogo de ejemplo de ChordPositions API.
 
 Uso:
-    python manage.py seed_demo
-    python manage.py seed_demo --no-reset-passwords
+    python manage.py seed_demo --email tu@gmail.com
+    SEED_OWNER_EMAIL=tu@gmail.com python manage.py seed_demo
 
 El comando es idempotente: se puede ejecutar varias veces sin duplicar datos.
+El catálogo queda a nombre del usuario indicado; si no existe, se crea una
+cuenta de administrador sin contraseña local para que puedas entrar con Google.
 En Render se ejecuta desde build.sh cuando SEED_DEMO=True.
 """
-from django.core.management.base import BaseCommand
+import os
+
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from guardian.shortcuts import assign_perm
 
-from acordes.models import Acorde, Cancion, Coleccion, Favorito, Instrumento, Postura
+from acordes.models import Acorde, Cancion, Coleccion, Instrumento, Postura
 from usuarios.models import Usuario
 
 
 class Command(BaseCommand):
-    help = 'Carga usuarios, instrumentos, acordes, posturas y colecciones de ejemplo.'
+    help = 'Carga instrumentos, acordes, posturas, canciones y colecciones de ejemplo.'
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--no-reset-passwords',
-            action='store_true',
-            help='No sobrescribe las contraseñas de las cuentas demo existentes.',
+            '--email',
+            default='',
+            help=(
+                'Correo del usuario propietario del catálogo. También puede '
+                'definirse con la variable SEED_OWNER_EMAIL.'
+            ),
         )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        reset = not options['no_reset_passwords']
-
-        admin = self._usuario(
-            'admin@chordpos.cl', 'Administrador ChordPositions',
-            'Admin12345!', Usuario.Rol.ADMIN, reset,
-            is_staff=True, is_superuser=True,
-        )
-        profesor = self._usuario(
-            'profesor@chordpos.cl', 'Profesora Camila Rojas',
-            'Profesor123!', Usuario.Rol.PROFESOR, reset,
-        )
-        estudiante = self._usuario(
-            'estudiante@chordpos.cl', 'Estudiante Tomás Herrera',
-            'Estudiante123!', Usuario.Rol.ESTUDIANTE, reset,
-        )
-        estudiante2 = self._usuario(
-            'estudiante2@chordpos.cl', 'Estudiante Valentina Díaz',
-            'Estudiante123!', Usuario.Rol.ESTUDIANTE, reset,
-        )
+        email = (
+            options.get('email') or os.environ.get('SEED_OWNER_EMAIL', '')
+        ).strip()
+        propietario = self._propietario(email)
 
         instrumentos = self._instrumentos()
         acordes = self._acordes()
-        posturas = self._posturas(profesor, instrumentos, acordes)
+        posturas = self._posturas(propietario, instrumentos, acordes)
 
-        # Postura privada compartida con el estudiante mediante Guardian.
+        # Postura privada de ejemplo.
         privada = self._postura(
             acordes['C'], instrumentos['guitarra-acustica'],
             'Do mayor (digitación alternativa)',
             'Variante privada para trabajar la cejilla en clase.',
             'intermedio', [3, 3, 5, 5, 5, 3], [1, 1, 3, 4, 4, 2],
             cejilla=3, cejilla_desde=2, cejilla_hasta=6, posicion=3,
-            es_publica=False, propietario=profesor,
+            es_publica=False, propietario=propietario,
         )
-        assign_perm('acordes.view_postura', estudiante, privada)
-        assign_perm('acordes.view_postura', estudiante2, privada)
         posturas['do-mayor-privada'] = privada
 
-        self._canciones(profesor)
-        self._colecciones(profesor, estudiante, posturas)
-        self._favoritos(estudiante, posturas)
+        self._canciones(propietario)
+        self._colecciones(propietario, posturas)
 
-        self.stdout.write(self.style.SUCCESS('Datos demo cargados correctamente.'))
+        self.stdout.write(self.style.SUCCESS('Catálogo cargado correctamente.'))
         self.stdout.write(
-            'Cuentas: admin@chordpos.cl / Admin12345!  |  '
-            'profesor@chordpos.cl / Profesor123!  |  '
-            'estudiante@chordpos.cl / Estudiante123!'
-        )
-        self.stdout.write(
+            f'Propietario: {propietario.email}. '
             f'Resumen: {Instrumento.objects.count()} instrumentos, '
             f'{Acorde.objects.count()} acordes, '
             f'{Postura.objects.count()} posturas, '
             f'{Coleccion.objects.count()} colecciones.'
         )
 
-    def _usuario(self, email, nombre, password, rol, reset, **extra):
-        usuario, creado = Usuario.objects.get_or_create(
-            email=email,
-            defaults={'nombre': nombre, 'rol': rol, **extra},
-        )
-        if creado:
-            usuario.set_password(password)
-        cambios = []
-        if usuario.nombre != nombre:
-            usuario.nombre = nombre
-            cambios.append('nombre')
-        if usuario.rol != rol:
-            usuario.rol = rol
-            cambios.append('rol')
-        for campo, valor in extra.items():
-            if getattr(usuario, campo) != valor:
-                setattr(usuario, campo, valor)
-                cambios.append(campo)
-        if reset:
-            usuario.set_password(password)
-            cambios.append('password')
-        if cambios:
-            usuario.save()
+    def _propietario(self, email):
+        if email:
+            usuario = Usuario.objects.filter(email__iexact=email).first()
+            if usuario is None:
+                usuario = Usuario(
+                    email=email.lower(),
+                    nombre=email.split('@')[0],
+                    rol=Usuario.Rol.ADMIN,
+                    is_staff=True,
+                    is_superuser=True,
+                    activo=True,
+                )
+                usuario.set_unusable_password()
+                usuario.save()
+                self.stdout.write(
+                    self.style.WARNING(
+                        f'Se creó el propietario {usuario.email}. Podrás entrar '
+                        'con Google usando ese mismo correo.'
+                    )
+                )
+            return usuario
+
+        usuario = Usuario.objects.filter(is_superuser=True).order_by('id').first()
+        if usuario is None:
+            raise CommandError(
+                'No hay un usuario propietario. Crea un superusuario con '
+                '"python manage.py createsuperuser" o indica --email / '
+                'SEED_OWNER_EMAIL.'
+            )
         return usuario
 
     def _instrumentos(self):
@@ -380,12 +371,12 @@ class Command(BaseCommand):
             for accion in ('view', 'change', 'delete'):
                 assign_perm(f'acordes.{accion}_cancion', propietario, cancion)
 
-    def _colecciones(self, profesor, estudiante, posturas):
+    def _colecciones(self, propietario, posturas):
         def buscar(acorde, instrumento='guitarra-acustica'):
             return posturas.get(f'{acorde}-{instrumento}')
 
         rutina = Coleccion.objects.get_or_create(
-            propietario=profesor,
+            propietario=propietario,
             nombre='Rutina principiante',
             defaults={
                 'descripcion': 'Acordes abiertos para las primeras clases.',
@@ -399,10 +390,10 @@ class Command(BaseCommand):
             postura = buscar(acorde)
             if postura:
                 rutina.posturas.add(postura)
-        self._permisos_coleccion(profesor, rutina)
+        self._permisos_coleccion(propietario, rutina)
 
         barras = Coleccion.objects.get_or_create(
-            propietario=profesor,
+            propietario=propietario,
             nombre='Acordes con cejilla',
             defaults={
                 'descripcion': 'Posturas para trabajar la fuerza de la mano.',
@@ -416,48 +407,25 @@ class Command(BaseCommand):
             postura = buscar(acorde)
             if postura:
                 barras.posturas.add(postura)
-        self._permisos_coleccion(profesor, barras)
+        self._permisos_coleccion(propietario, barras)
 
         privada = Coleccion.objects.get_or_create(
-            propietario=profesor,
+            propietario=propietario,
             nombre='Clase privada de cejillas',
             defaults={
-                'descripcion': 'Material compartido solo con estudiantes de la clase.',
+                'descripcion': 'Material privado para compartir con tus estudiantes.',
                 'es_publica': False,
             },
         )[0]
         privada.es_publica = False
-        privada.descripcion = 'Material compartido solo con estudiantes de la clase.'
+        privada.descripcion = 'Material privado para compartir con tus estudiantes.'
         privada.save()
         for acorde in ('F', 'Bm'):
             postura = buscar(acorde)
             if postura:
                 privada.posturas.add(postura)
-        self._permisos_coleccion(profesor, privada)
-        assign_perm('acordes.view_coleccion', estudiante, privada)
-
-        propia = Coleccion.objects.get_or_create(
-            propietario=estudiante,
-            nombre='Mis primeras canciones',
-            defaults={
-                'descripcion': 'Posturas que estoy practicando esta semana.',
-                'es_publica': False,
-            },
-        )[0]
-        propia.es_publica = False
-        propia.save()
-        for acorde in ('C', 'G', 'Am', 'F'):
-            postura = buscar(acorde)
-            if postura:
-                propia.posturas.add(postura)
-        self._permisos_coleccion(estudiante, propia)
+        self._permisos_coleccion(propietario, privada)
 
     def _permisos_coleccion(self, usuario, coleccion):
         for accion in ('view', 'change', 'delete'):
             assign_perm(f'acordes.{accion}_coleccion', usuario, coleccion)
-
-    def _favoritos(self, estudiante, posturas):
-        for acorde in ('C', 'G', 'Am'):
-            postura = posturas.get(f'{acorde}-guitarra-acustica')
-            if postura:
-                Favorito.objects.get_or_create(usuario=estudiante, postura=postura)
